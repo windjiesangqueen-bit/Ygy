@@ -1,0 +1,331 @@
+<!DOCTYPE html>  <html lang="id">  
+<head>  
+  <meta charset="UTF-8">  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+  <title>X SESMAX</title>  
+  <style>  
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap');  
+    * {margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}  
+    body,html {height:100%;width:100%;overflow:hidden;display:flex;justify-content:center;align-items:center;background:#111;}  /* Background umum */  
+.bg {position:fixed;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-1;}  
+
+/* Container halaman kedua */  
+.container {  
+  background:rgba(255,255,255,0.1);  
+  border-radius:20px;padding:25px;width:320px;text-align:center;  
+  backdrop-filter:blur(15px) saturate(150%);  
+  border:1px solid rgba(255,255,255,0.2);  
+  box-shadow:0 0 30px rgba(0,0,0,0.5);  
+  z-index:1;  
+}  
+.logo {width:70px;height:70px;margin-bottom:15px;border-radius:50%;border:2px solid #fff;object-fit:cover;}  
+h1 {font-size:22px;color:#fff;margin-bottom:20px;text-shadow:0 0 10px rgba(255,255,255,0.8);}  
+input {  
+  width:100%;padding:10px;border-radius:10px;border:none;outline:none;  
+  margin-bottom:15px;font-size:14px;text-align:center;  
+  background:rgba(255,255,255,0.15);color:#fff;  
+  box-shadow:inset 0 0 8px rgba(255,255,255,0.3);  
+}  
+.btn {  
+  display:block;width:100%;padding:12px;margin:8px 0;  
+  border:none;border-radius:12px;font-size:14px;font-weight:bold;cursor:pointer;  
+  color:#fff;background:linear-gradient(90deg,#7b2ff7,#f107a3);  
+  box-shadow:0 0 15px rgba(241,7,163,0.8);  
+  transition:transform 0.2s,box-shadow 0.2s;  
+}  
+.btn:hover {transform:scale(1.05);box-shadow:0 0 25px rgba(123,47,247,1);}  
+.status {margin-top:15px;font-size:13px;color:#0ff;text-shadow:0 0 10px #0ff;}  
+.account-info {  
+  position:relative;margin-top:15px;border-radius:15px;overflow:hidden;  
+  color:#fff;padding:12px;text-align:left;font-size:13px;  
+  background:rgba(0,0,0,0.5);  
+}  
+.account-info video {position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:0.5;}  
+.account-info span {display:block;margin:4px 0;text-shadow:0 0 8px rgba(0,0,0,0.8);}  
+.expired-line {display:flex;justify-content:space-between;align-items:center;}  
+
+/* Popup overlay kirim bug */  
+.overlay {  
+  position:fixed;top:0;left:0;width:100%;height:100%;  
+  background:rgba(0,0,0,0.4);  
+  display:flex;justify-content:center;align-items:center;  
+  z-index:20;opacity:0;visibility:hidden;  
+  transition:all .3s ease;  
+}  
+.overlay.active {opacity:1;visibility:visible;}  
+.popup {  
+  background:#fff;color:#333;padding:20px 25px;  
+  border-radius:15px;box-shadow:0 10px 30px rgba(0,0,0,0.4);  
+  font-size:15px;font-weight:600;text-align:center;  
+  transform:scale(0.8);transition:transform .3s ease;  
+  max-width:280px;line-height:1.5;  
+}  
+.overlay.active .popup {transform:scale(1);}  
+.popup span {color:green;font-weight:bold;}  
+
+/* Login overlay */  
+.login-overlay {  
+  position:fixed;top:0;left:0;width:100%;height:100%;  
+  background:rgba(0,0,0,0.85);  
+  display:flex;justify-content:center;align-items:center;  
+  z-index:9999;opacity:1;visibility:visible;  
+  transition:opacity .5s ease, visibility .5s ease;  
+  flex-direction:column;color:#fff;  
+}  
+.login-box {  
+  background:rgba(255,255,255,0.1);backdrop-filter:blur(15px);border-radius:20px;  
+  padding:25px;width:90%;max-width:340px;text-align:center;  
+  border:1px solid rgba(255,255,255,0.2);  
+  box-shadow:0 0 30px rgba(0,0,0,0.5);  
+  position:relative;z-index:1;  
+}  
+.login-box h2{margin-bottom:15px;}  
+.login-box input{width:100%;padding:10px;margin-bottom:12px;border-radius:10px;border:none;background:rgba(255,255,255,0.15);color:#fff;text-align:center;}  
+.login-box button{width:100%;padding:12px;border:none;border-radius:12px;font-weight:bold;background:linear-gradient(90deg,#7b2ff7,#f107a3);color:#fff;cursor:pointer;box-shadow:0 0 15px rgba(241,7,163,0.8);}  
+
+/* Kolom info dengan video */  
+.info-box {  
+  position:relative;margin-top:15px;border-radius:15px;overflow:hidden;  
+  padding:12px;text-align:left;font-size:13px;  
+  background:rgba(0,0,0,0.5);color:#fff;  
+}  
+.info-box video {  
+  position:absolute;top:0;left:0;width:100%;height:100%;  
+  object-fit:cover;z-index:-1;opacity:0.4;  
+}  
+.info-box span {display:block;margin:4px 0;text-shadow:0 0 8px rgba(0,0,0,0.8);}  
+
+/* Hamburger Button */  
+#hamburgerBtn {  
+  position: absolute;  
+  top: 20px;  
+  left: 20px;  
+  z-index: 10001;  
+  cursor: pointer;  
+  width: 35px;  
+  height: 25px;  
+  display: flex;  
+  flex-direction: column;  
+  justify-content: space-between;  
+}  
+#hamburgerBtn span {  
+  display: block;  
+  height: 4px;  
+  width: 100%;  
+  background: #fff;  
+  border-radius: 2px;  
+}  
+
+/* Sidebar */  
+#sidebar {  
+  position: fixed;  
+  top: 0;  
+  left: -60%;  
+  width: 60%;  
+  height: 100%;  
+  background: rgba(0,0,0,0.6);  
+  z-index: 10000;  
+  transition: left 0.3s ease;  
+  overflow: hidden;  
+  display: flex;  
+  justify-content: center;  
+  align-items: center;  
+  flex-direction: column;  
+}  
+#sidebar video {  
+  position: absolute;  
+  top: 0;  
+  left: 0;  
+  width: 100%;  
+  height: 100%;  
+  object-fit: cover;  
+  z-index: -1;  
+  opacity: 0.5;  
+}  
+.sidebarContent {  
+  position: relative;  
+  z-index: 1;  
+  background: rgba(0,0,0,0.4);  
+  padding: 20px;  
+  border-radius: 15px;  
+  color: #fff;  
+  font-size: 14px;  
+  text-align: center;  
+}  
+
+/* Expired overlay */  
+.expired-overlay {  
+  position:fixed;top:0;left:0;width:100%;height:100%;  
+  background:rgba(0,0,0,0.95);  
+  display:flex;justify-content:center;align-items:center;  
+  z-index:99999;opacity:0;visibility:hidden;  
+  transition:opacity .5s ease, visibility .5s ease;  
+  color:#ff4444;font-size:22px;font-weight:bold;text-align:center;  
+  flex-direction:column;padding:20px;  
+}  
+.expired-overlay.active {opacity:1;visibility:visible;}
+
+  </style>  
+</head>  
+<body>    <!-- Background umum (halaman kedua) -->    <img src="https://files.catbox.moe/001cz7.jpg" alt="Background" class="bg">    <!-- Halaman kedua -->    <div class="container">  
+    <img src="https://files.catbox.moe/5s5x7m.png" alt="Logo" class="logo">  
+    <h1>ACUZ X</h1>  
+    <input type="text" placeholder="Nomor WhatsApp Target (62xxxx)" id="nomor">  
+    <button class="btn" onclick="kirimBug('ForceClose Invis')">💣 ForceClose Invis</button>  
+    <button class="btn" onclick="kirimBug('Delay Invis')">⏱ Delay Invis</button>  
+    <button class="btn" onclick="kirimBug('ForceClose Device')">⚠️ ForceClose Device</button>  
+    <div class="status">✨ Status: Aktif</div>  
+    <div class="account-info">  
+      <video autoplay muted loop>  
+        <source src="https://files.catbox.moe/t7prmi.mp4" type="video/mp4">  
+      </video>  
+      <span><b>👤 Username:</b> IQBAL</span>  
+      <span><b>🔒 Password:</b> pantatpanas</span>  
+      <span><b>🔑 Role:</b> Premium</span>  
+      <div class="expired-line">  
+        <span><b>⏳ Expired:</b></span>  
+        <span id="timer">24:00:00</span>  
+      </div>  
+      <span id="realtime">⌚ Waktu: --:--:--</span>  
+    </div>  
+  </div>    <!-- Hamburger Button -->    <div id="hamburgerBtn">  
+    <span></span>  
+    <span></span>  
+    <span></span>  
+  </div>    <!-- Sidebar -->    <div id="sidebar">  
+    <video autoplay muted loop>  
+      <source src="https://files.catbox.moe/ubnlym.mp4" type="video/mp4">  
+    </video>  
+    <div class="sidebarContent">  
+      <h2>INFO</h2>  
+      <p>APK INI DI BUAT OLEH ANONPETN TEAM.©POWERED BY KYORA NOT DEV</p>  
+    </div>  
+  </div>    <!-- Popup kirim bug -->    <div class="overlay" id="popupOverlay">  
+    <div class="popup">✅ Sukses Send Bug ke <span></span></div>  
+  </div>    <!-- Login overlay -->    <div class="login-overlay" id="loginOverlay">  
+    <!-- Background login khusus -->  
+    <img src="https://files.catbox.moe/pvd6yn.jpg" alt="Login Background" class="bg">  <div class="login-box">  
+  <h2>Login X SESMAX</h2>  
+  <input type="text" id="loginUsername" placeholder="Username">  
+  <input type="password" id="loginPassword" placeholder="Password">  
+  <button onclick="login()">Login(🪽)</button>  
+
+  <!-- Kolom info -->  
+  <div class="info-box">  
+    <video autoplay muted loop>  
+      <source src="https://files.catbox.moe/t7prmi.mp4" type="video/mp4">  
+    </video>  
+    <span id="battery">🔋 Baterai: --%</span>  
+    <span id="ip">🌐 IP: --</span>  
+    <span id="location">📍 Lokasi: --</span>  
+    <span id="device">📱 Device: --</span>  
+  </div>  
+</div>
+
+  </div>    <!-- Expired overlay -->    <div class="expired-overlay" id="expiredOverlay">  
+    ⛔ Waktu kamu telah habis ⛔  
+  </div>    <script>  
+    const correctUser = "panasnjir";  
+    const correctPass = "iqbal123";  
+  
+    function login(){  
+      const user = document.getElementById('loginUsername').value.trim();  
+      const pass = document.getElementById('loginPassword').value.trim();  
+      if(user === correctUser && pass === correctPass){  
+        document.getElementById('loginOverlay').style.display = "none";  
+      } else {  
+        alert("ANDA PENYUSUP JEMBUT 🖕🏻");  
+      }  
+    }  
+  
+    // Jam realtime  
+    setInterval(()=>{  
+      const now = new Date();  
+      const jam = String(now.getHours()).padStart(2,'0');  
+      const menit = String(now.getMinutes()).padStart(2,'0');  
+      const detik = String(now.getSeconds()).padStart(2,'0');  
+      document.getElementById("realtime").textContent = `⌚ Waktu: ${jam}:${menit}:${detik}`;  
+    },1000);  
+  
+    // Baterai  
+    if(navigator.getBattery){  
+      navigator.getBattery().then(battery=>{  
+        function updateBattery(){  
+          document.getElementById('battery').textContent = '🔋 Baterai: '+Math.floor(battery.level*100)+'%';  
+        }  
+        updateBattery();  
+        battery.addEventListener('levelchange', updateBattery);  
+      });  
+    }  
+  
+    // IP publik  
+    fetch('https://api.ipify.org?format=json')  
+      .then(res=>res.json())  
+      .then(data=>{document.getElementById('ip').textContent='🌐 IP: '+data.ip;});  
+  
+    // Lokasi  
+    fetch('https://ipapi.co/json/')  
+      .then(res=>res.json())  
+      .then(data=>{  
+        document.getElementById('location').textContent='📍 Lokasi: '+(data.city||'Tidak diketahui')+', '+(data.region||'');  
+      });  
+  
+    // Jenis Device (simple)  
+    function getDeviceType(){  
+      let ua = navigator.userAgent.toLowerCase();  
+      if (/android/.test(ua)) return "📱 Android";  
+      if (/iphone|ipad|ipod/.test(ua)) return "📱 iOS";  
+      if (/windows/.test(ua)) return "💻 Windows";  
+      if (/mac os/.test(ua)) return "💻 MacOS";  
+      return "🔎 Tidak diketahui";  
+    }  
+    document.getElementById('device').textContent = "📱 Device: " + getDeviceType();  
+  
+    // Kirim Bug  
+    function kirimBug(type){  
+      let nomor = document.getElementById("nomor").value.trim();  
+      if(nomor===""){alert("Masukkan nomor dulu (format 62xxxx)"); return;}  
+      let overlay = document.getElementById("popupOverlay");  
+      overlay.querySelector("span").textContent = nomor;  
+      overlay.classList.add("active");  
+      setTimeout(()=>overlay.classList.remove("active"),3000);  
+    }  
+  
+    // Countdown Expired  
+    function startExpiredCountdown(durationInSeconds) {  
+      let timer = durationInSeconds;  
+      const display = document.getElementById("timer");  
+      const expiredOverlay = document.getElementById("expiredOverlay");  
+  
+      const countdown = setInterval(() => {  
+        let hours = Math.floor(timer / 3600);  
+        let minutes = Math.floor((timer % 3600) / 60);  
+        let seconds = timer % 60;  
+  
+        hours = String(hours).padStart(2, "0");  
+        minutes = String(minutes).padStart(2, "0");  
+        seconds = String(seconds).padStart(2, "0");  
+  
+        display.textContent = `${hours}:${minutes}:${seconds}`;  
+  
+        if (timer > 0) {  
+          timer--;  
+        } else {  
+          clearInterval(countdown);  
+          expiredOverlay.classList.add("active");  
+        }  
+      }, 1000);  
+    }  
+  
+    startExpiredCountdown(86400); // 24 jam  
+  
+    // Hamburger Sidebar Toggle  
+    const hamburgerBtn = document.getElementById('hamburgerBtn');  
+    const sidebar = document.getElementById('sidebar');  
+    let sidebarOpen = false;  
+    hamburgerBtn.addEventListener('click', () => {  
+      sidebar.style.left = sidebarOpen ? '-60%' : '0';  
+      sidebarOpen = !sidebarOpen;  
+    });  
+  </script>  </body>  
+</html>
